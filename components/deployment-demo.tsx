@@ -40,7 +40,7 @@ export default function DeploymentDemo() {
     if (mode !== "scroll") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     function followScroll() {
-      if (!scene.current || reduced.matches) return;
+      if (!scene.current || reduced.matches || scene.current.contains(document.activeElement)) return;
       const { top, height } = scene.current.getBoundingClientRect();
       // On phones the parcel sits above the terminal. Keep both in view
       // when the cube drops, even when the scene nearly fills the screen.
