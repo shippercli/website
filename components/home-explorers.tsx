@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import ProviderExample from "./provider-example";
 import styles from "@/app/page.module.css";
 
 const providers = [
@@ -15,42 +16,31 @@ const providers = [
 
 export function ProviderPicker() {
   const [selected, setSelected] = useState(0);
-  const [slug, name] = providers[selected];
+  const [slug, name, description] = providers[selected];
 
   return (
     <section className={styles.providers}>
       <div className="wrap">
         <h2>One file, many providers.</h2>
-        <p>Pick a provider to see how your project references it in <code>shipper.yml</code>.</p>
-        <div className={styles.picker}>
-          <div className={styles.list} role="group" aria-label="Preview a provider">
-            {providers.map(([key, label, description], index) => (
-              <div key={key} className={styles.row}>
-                <button aria-pressed={index === selected} aria-controls="yaml"
-                  onClick={() => setSelected(index)}>
-                  <strong>{label}</strong>
-                  <span>{description}</span>
-                </button>
-                <Link href={"/providers/" + key} aria-label={label + " overview"}>↗</Link>
-              </div>
-            ))}
-          </div>
-          <div className={styles.paper} id="yaml">
-            <div className={styles.file}>shipper.yml <span>Project excerpt</span></div>
-            <pre><code>{`projects:
-  api:
-`}<span className={styles.changed}>    provider: <b key={slug}>{slug}</b></span>{`
-    profiles:
-      production:
-        branch: main`}</code></pre>
-            <div aria-live="polite" aria-atomic="true">
-              <Link className={styles.compare} href={`/providers/${slug}/configuration`}>
-                Configure {name} →
-              </Link>
+        <p>Pick a provider, then select a highlighted value to trace it from YAML to the terminal.</p>
+        <div className={styles.list} role="group" aria-label="Preview a provider">
+          {providers.map(([key, label], index) => (
+            <div key={key} className={styles.row}>
+              <button aria-label={label} aria-pressed={index === selected} aria-controls="yaml"
+                onClick={() => setSelected(index)}>
+                <strong>{label}</strong>
+              </button>
+              <Link href={"/providers/" + key} aria-label={label + " overview"}>↗</Link>
             </div>
-          </div>
+          ))}
         </div>
-        <Link className={styles.compare} href="/providers">Compare providers →</Link>
+        <ProviderExample slug={slug} description={description} />
+        <div className={styles.providerLinks}>
+          <Link className={styles.compare} href={`/providers/${slug}/configuration`}>
+            Configure {name} →
+          </Link>
+          <Link className={styles.compare} href="/providers">Compare providers →</Link>
+        </div>
       </div>
     </section>
   );

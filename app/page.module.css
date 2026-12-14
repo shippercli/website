@@ -162,76 +162,44 @@
     mask-image: linear-gradient(transparent calc(100% - 51vw), black calc(100% - 39vw));
   }
 }
-.picker {
+.list {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  align-items: center;
-  gap: 7%;
-  margin: 2rem 0 1.5rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0 1rem;
+  margin: 1.6rem 0 2.4rem;
 }
-
 .row {
   display: flex;
-  border-bottom: 1px solid var(--border);
   align-items: center;
+  border-bottom: 1px solid var(--border);
 }
 .row button {
-  display: grid;
-  grid-template-columns: 1.6rem minmax(6rem, 26%) 1fr;
-  gap: .4rem;
-  align-items: center;
-  padding-block: 1.2rem;
-  text-align: left;
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: .55rem;
+  min-height: 48px;
+  text-align: left;
 }
 .row button::before {
   content: "";
   width: 10px;
   height: 10px;
-  border: 1px solid var(--text-secondary);
+  border: 1px solid currentColor;
   transform: rotate(45deg);
-  margin-left: .25rem;
+  margin-left: .2rem;
 }
-.row button[aria-pressed="true"]::before { background: currentColor; border-color: currentColor; }
-.row button span { color: var(--text-secondary); font-size: .94rem; }
-.row a { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.2rem; }
+.row button[aria-pressed="true"]::before { background: currentColor; }
+.row:has([aria-pressed="true"]) { border-color: var(--accent); }
+.row a { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.15rem; }
 .row :is(button[aria-pressed="true"],button:hover,a:hover) { color: var(--accent); }
 .row a:hover { background: var(--accent-soft); }
-
-.paper {
-  position: relative;
-  min-width: 0;
-  padding: clamp(1.2rem, 2.4vw, 2rem);
-  background: var(--surface-strong);
-  border: 1px solid var(--border);
-  box-shadow: var(--paper-shadow);
-  border-radius: .2rem;
-}
-.paper::before, .paper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--surface-strong);
-  border: 1px solid var(--border);
-  box-shadow: var(--paper-shadow);
-  z-index: -1;
-  transform: rotate(3deg);
-}
-.paper::after { transform: rotate(-2deg); }
+.providerLinks { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; }
 .providers { isolation: isolate; overflow: clip; }
-.file {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
-  font-weight: 650;
+
+@media (max-width: 1080px) {
+  .list { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1rem 0 1.6rem; }
 }
-.file span { color: var(--text-secondary); font-size: .8rem; font-weight: 450; }
-.paper pre { line-height: 1.9; margin: 1.2rem 0; overflow-x: auto; }
-.paper code { font-size: clamp(.85rem, 1.25vw, 1rem); }
-.changed { background: var(--accent-soft); color: var(--accent); padding-block: .22em; padding-right: .55em; }
-.changed b { display: inline-block; }
 
 .bookmark {
   position: absolute;
@@ -276,33 +244,25 @@
 .guides a:hover { color: var(--accent); }
 
 @media (max-width: 900px) {
-  .picker { grid-template-columns: 39% minmax(0, 1fr); gap: 6%; margin: 1.2rem 0 .75rem; }
-  .row button { grid-template-columns: 1.25rem 1fr; min-height: 44px; padding-block: .6rem; }
-  .row button span { display: none; }
-  .row a { flex: 0 0 44px; }
-  .paper { padding: .9rem 1rem; }
-  .paper pre { line-height: 1.55; margin: .85rem 0 .4rem; }
-  .file { padding-bottom: .65rem; }
   .guides { padding: .45rem .85rem; width: 40%; top: 42%; }
   .guides a { padding-block: .55rem; min-height: 44px; align-items: center; }
   .bookmark { width: 32%; left: 59.5%; }
 }
 
 @media (width < 540px) {
-  .picker { grid-template-columns: 1fr; gap: 1rem; }
-  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
-  .paper { width: 96%; margin: .25rem auto; }
+  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row button { min-height: 44px; }
+  .providerLinks { font-size: .9rem; }
   .bookmark { top: auto; bottom: 2%; height: 44vw; width: 50%; left: 38%; }
   .guides { top: auto; bottom: 4.2rem; left: 50%; width: 88%; translate: -50%; }
 }
 @media (max-width: 400px) {
-  .row button { font-size: .86rem; grid-template-columns: .9rem 1fr; gap: .25rem; }
+  .row button { font-size: .86rem; gap: .4rem; }
   .row button::before { margin-left: .1rem; }
   .list { column-gap: .6rem; }
 }
 @media (width < 320px) {
   .list { grid-template-columns: 1fr; }
-  .file { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -312,7 +272,7 @@
   .hero p { animation-delay: .07s; }
   .hero .actions { animation-delay: .14s; }
   .actions a, .actions span, .actions svg, .row button::before, .row strong,
-  .paper::before, .paper::after, .docs::before, .bookmark span, .guides span {
+  .docs::before, .bookmark span, .guides span {
     transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .2s;
   }
   .actions a:is(:hover, :focus-visible) { transform: translateY(-3px); }
@@ -321,22 +281,17 @@
   .actions a:active { transform: translateY(1px); }
   .row button[aria-pressed="true"]::before { transform: rotate(135deg) scale(1.25); }
   .row button[aria-pressed="true"] strong { transform: translateX(4px); }
-  .changed b { animation: flip .36s ease-out; }
-  .paper:focus-within::after { transform: rotate(-4deg); }
-  .picker:has(button:hover, button:focus-visible) .paper::before { transform: rotate(5deg); }
-  .picker:has(button:hover, button:focus-visible) .paper::after { transform: rotate(-4deg); }
   .docs:has(.bookmark:is(:hover, :focus-visible))::before { transform: translateY(3%) scale(1.07); }
   .docs[data-open="true"]::before { transform: translateY(8%) scale(1.18); }
   .bookmark:hover span { transform: translateY(-4px); }
   .guides:not([hidden]) { animation: arrive .32s ease-out; }
 
   @supports (animation-timeline: view()) {
-    .providers h2, .row, .paper, .docs h2, .docs p, .docs .actions, .bookmark {
+    .providers h2, .row, .docs h2, .docs p, .docs .actions, .bookmark {
       animation: arrive .45s ease-out backwards;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
-    .paper { animation-name: unfold; }
     .docs::before {
       animation: liftPage .5s ease-out backwards;
       animation-timeline: view();
@@ -348,11 +303,4 @@
 @keyframes arrive {
   from { opacity: .3; transform: translateY(1.4rem); }
 }
-@keyframes flip {
-  from { opacity: .2; transform: perspective(20rem) rotateX(-82deg); }
-}
-@keyframes unfold {
-  from { opacity: .5; transform: perspective(60rem) rotateX(-14deg) rotate(4deg) translateY(12%); }
-}
-
 @keyframes liftPage { from { translate: 0 16%; } }
