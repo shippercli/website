@@ -84,7 +84,9 @@ export default function DeploymentJourney() {
       <LaunchHero stages={stages} onChoose={index => {
         select(stages[index]);
         stageButtons.current[index]?.focus({ preventScroll: true });
-        scene.current?.scrollIntoView({ block: "center" });
+        const demo = scene.current?.closest("section");
+        const target = demo && demo.offsetHeight <= window.innerHeight ? demo : scene.current;
+        target?.scrollIntoView({ block: "center" });
       }} />
       <section className={styles.demo} id="demo" aria-labelledby="demo-heading">
         <div className="wrap">

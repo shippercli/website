@@ -1,6 +1,6 @@
 .flight {
   position: absolute;
-  inset: 0;
+  inset: var(--flight-top, 0) 0 0;
   pointer-events: none;
   container-type: size;
 }
@@ -98,11 +98,7 @@
   pointer-events: auto;
 }
 
-@media (min-width: 761px) and (max-width: 1200px) {
-  .flight { top: 4.5rem; }
-}
-
-@media (max-width: 760px) {
+@media (width < 480px), (width < 540px) and (height > 500px) {
   .flight { inset: auto 0 0 auto; width: 172%; height: 86vw; }
   .pause { right: 3.5%; }
   .stop { --edge: 6.4cqw; }
