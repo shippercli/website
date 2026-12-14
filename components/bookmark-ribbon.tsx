@@ -79,17 +79,34 @@ export default function BookmarkRibbon() {
       viewBox="0 0 1086 362" preserveAspectRatio="none">
       <defs>
         <image id="bookmark-art" href="/bookmark.webp" width="1086" height="362" />
-        <linearGradient id="page-top" x2="0" y2=".24">
+        <linearGradient id="page-top" x2="0" y2=".33">
           <stop stopColor="white" stopOpacity="0" />
+          <stop offset=".2" stopColor="white" stopOpacity=".09" />
+          <stop offset=".8" stopColor="white" stopOpacity=".92" />
           <stop offset="1" stopColor="white" />
         </linearGradient>
-        <linearGradient id="page-side" x2=".7" y2="0">
-          <stop stopColor="white" stopOpacity="0" />
-          <stop offset=".57" stopColor="white" stopOpacity=".2" />
-          <stop offset="1" stopColor="white" />
+        <linearGradient id="page-side" x2=".8" y2=".2">
+          <stop stopOpacity="1" />
+          <stop offset=".62" stopOpacity=".87" />
+          <stop offset="1" stopOpacity="0" />
         </linearGradient>
+        {/* Keep the blue cloth saturated while tinting the white paper. */}
+        <filter id="night-pages" colorInterpolationFilters="sRGB">
+          <feComponentTransfer result="paper">
+            <feFuncR type="gamma" amplitude=".32" exponent="10" offset=".03" />
+            <feFuncG type="gamma" amplitude=".44" exponent="10" offset=".065" />
+            <feFuncB type="gamma" amplitude=".52" exponent="10" offset=".12" />
+          </feComponentTransfer>
+          <feColorMatrix in="SourceGraphic" result="cloth" values="
+            -.1 0 .1 0 0
+            -.6 0 .6 0 -.09
+            -1.6 0 1.6 0 -.24
+             0 0 0 1 0" />
+          <feBlend in="paper" in2="cloth" mode="screen" />
+        </filter>
         <mask id="page-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="362">
-          <rect className={styles.pageFade} width="1086" height="362" fill="url(#page-top)" />
+          <rect width="1086" height="362" fill="url(#page-top)" />
+          <rect className={styles.pageShade} width="1086" height="362" fill="url(#page-side)" />
         </mask>
         <linearGradient id="unroll" ref={edge} gradientTransform="translate(0 -20)"
           gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-6" y2="7">

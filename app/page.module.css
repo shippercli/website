@@ -1,6 +1,13 @@
 .home {
   margin-top: calc(-1 * var(--header-height));
-  background: var(--background);
+  --background-alt: #e9f1fd;
+  /* One sheet beneath the demo and the provider examples. */
+  background: linear-gradient(155deg, var(--background) 25%, var(--background-alt) 58%, var(--background) 96%);
+}
+
+:global([data-theme="dark"]) .home {
+  --background-alt: #102039;
+  --paper-shadow: 0 2px 4px #01081733, 0 14px 36px #01081745;
 }
 
 .home h1, .home h2 {
@@ -27,7 +34,8 @@
 .hero {
   min-height: clamp(550px, 53vw, 880px);
   padding-block: var(--header-height) 7vw;
-  background: var(--sky);
+  --sky-start: black;
+  background: linear-gradient(var(--sky) 50%, transparent 98%);
 }
 
 .hero::before {
@@ -36,23 +44,15 @@
   inset: 0;
   z-index: -1;
   background: url("/hero.webp") center bottom / 100% 100% no-repeat;
-  mask-image: linear-gradient(black 93%, transparent);
+  --sky-fade: linear-gradient(var(--sky-start), black 84%, #000c 90%, #0002 97%, transparent);
+  mask-image: var(--sky-fade);
 }
 
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 92% 0 0;
-  background: linear-gradient(transparent, var(--background));
-  z-index: -1;
-}
-
-:global([data-theme="dark"]) .hero::before,
-:global([data-theme="dark"]) .ribbon {
-  filter: brightness(.54) saturate(1.4);
-}
 :global([data-theme="dark"]) .hero::before {
-  mask-image: linear-gradient(90deg, transparent, #0003 40%, black 70%);
+  filter: url(#night-sky);
+  --sky-fade: linear-gradient(var(--sky-start), black 77%, #000b 86%, #0001 96%, transparent);
+  mask-image: var(--sky-fade), radial-gradient(ellipse 52% 72% at var(--box-light, 74% 52%), black 35%, #0006 70%, transparent);
+  mask-composite: intersect;
 }
 
 .actions {
@@ -82,7 +82,6 @@
 
 .providers {
   padding-block: clamp(4rem, 8vw, 8rem);
-  background: linear-gradient(transparent, var(--background-alt));
 }
 
 .compare { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; color: var(--accent); }
@@ -108,18 +107,19 @@
 @media (scripting: none), (prefers-reduced-motion: reduce) {
   .pageCover { visibility: hidden; }
 }
+:global([data-theme="dark"]) .ribbon { filter: url(#night-pages); }
+.pageShade { display: none; }
 @media (width >= 540px) {
-  :global([data-theme="dark"]) .pageFade { fill: url(#page-side); }
+  :global([data-theme="dark"]) .pageShade { display: block; }
 }
 
 /* Keep the flight path and the open box on the same canvas. */
 @media (540px <= width <= 1200px), (480px <= width < 540px) and (height <= 500px) {
   .hero { --flight-top: min(4.5rem, 9vw); }
-  .hero::before, :global([data-theme="dark"]) .hero::before {
+  .hero::before {
     background-size: 100% calc(100% - var(--flight-top));
-    mask-image: linear-gradient(transparent var(--flight-top), black calc(var(--flight-top) + 2.5rem));
+    --sky-start: transparent var(--flight-top), black calc(var(--flight-top) + 2.5rem);
   }
-  :global([data-theme="dark"]) .hero::before { filter: brightness(.36) saturate(1.5); }
 }
 
 @media (max-width: 900px) {
@@ -160,10 +160,8 @@
   .hero::before {
     background-size: 172% auto;
     background-position: right bottom;
-    mask-image: linear-gradient(transparent calc(100% - 86vw), black calc(100% - 75vw));
-  }
-  :global([data-theme="dark"]) .hero::before {
-    mask-image: linear-gradient(transparent calc(100% - 86vw), black calc(100% - 60vw));
+    --sky-start: transparent calc(100% - 86vw), black calc(100% - 65vw);
+    --box-light: 52% 70%;
   }
   .home h1 { font-size: 14.5vw; }
   .home h2 { font-size: clamp(1.95rem, 9.6vw, 2.8rem); }

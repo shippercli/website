@@ -19,6 +19,19 @@ type Props = {
 export default function LaunchHero(props: Props) {
   return (
     <section className={page.hero}>
+      <svg width="0" height="0" aria-hidden="true" className="absolute">
+        <defs>
+          {/* Map the daylight photograph to navy shadows and icy paper highlights. */}
+          <filter id="night-sky" colorInterpolationFilters="sRGB">
+            <feColorMatrix type="saturate" values="0" />
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues="0 0 0 .01 .02 .03 .05 .14 .66" />
+              <feFuncG type="table" tableValues=".02 .03 .04 .05 .07 .09 .14 .27 .78" />
+              <feFuncB type="table" tableValues=".05 .07 .09 .11 .15 .19 .27 .48 .98" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
       <div className="wrap">
         <h1>The shape<br />of a deploy.</h1>
         <p>One YAML file for your Laravel deployments.</p>

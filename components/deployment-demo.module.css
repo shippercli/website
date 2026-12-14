@@ -1,5 +1,4 @@
 .demo {
-  background: linear-gradient(var(--background), var(--background-alt) 65%, var(--background));
   padding-top: clamp(2.5rem, 5vw, 5rem);
   scroll-margin-top: 1.5rem;
 }
