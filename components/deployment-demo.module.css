@@ -15,15 +15,18 @@
 .parcel { width: 100%; }
 .sheet { filter: drop-shadow(4px 10px 6px #29457448); }
 .check, .seal { opacity: 0; }
-.contents { transform: translateY(0); }
-.parcel[data-phase="Validate"] .check,
-.parcel[data-phase="Complete"] .seal { opacity: 1; }
-
-.parcel:is([data-phase="Validate"], [data-phase="Cancelled"], [data-phase="Running"], [data-phase="Complete"]) .contents {
-  transform: translateY(185px);
+.contents, .launch {
+  transform-origin: 230px 230px;
+  transform: translateY(50px) scale(.25);
   opacity: 0;
 }
-.parcel[data-phase="Apply"] .contents { transform: translateY(42px); }
+.parcel[data-phase="Plan"] .contents,
+.parcel[data-phase="Apply"] .launch {
+  transform: none;
+  opacity: 1;
+}
+.parcel[data-phase="Validate"] .check,
+.parcel[data-phase="Complete"] .seal { opacity: 1; }
 .parcel[data-phase="Complete"] .box { transform: translateY(-42px); }
 .flaps, .fold { transform-origin: center; transform-box: fill-box; }
 .parcel[data-phase="Complete"] .flaps { transform: scaleX(.53); opacity: 0; }
@@ -118,8 +121,8 @@
     animation: progress 1.6s linear both;
   }
   .parcel[data-phase="Validate"] .check,
-  .parcel:is([data-phase="Plan"], [data-phase="Apply"]) .cube,
-  .parcel:is([data-phase="Plan"], [data-phase="Apply"]) .sheet {
+  .parcel[data-phase="Apply"] .arrow,
+  .parcel[data-phase="Plan"] .sheet {
     animation: suspend 3.2s ease-in-out infinite var(--ambient, running);
   }
   .parcel .sheet { --height: -7px; }
@@ -130,7 +133,18 @@
     transform-box: fill-box;
   }
   .lines div:last-child::after { animation: cursor 1.4s step-end infinite var(--ambient, running); }
-  .contents, .box, .flaps, .check, .seal {
+  .contents, .launch {
+    transition: transform .32s ease-out, opacity .22s;
+  }
+  .parcel[data-phase="Plan"] .contents,
+  .parcel[data-phase="Apply"] .launch {
+    transition: transform .52s .1s cubic-bezier(.22,.85,.25,1.1), opacity .2s .1s;
+  }
+  .parcel[data-phase="Running"] .launch {
+    transform: translateY(-180px) scale(.2);
+    transition: transform .68s cubic-bezier(.5,-.2,.5,1), opacity .28s .4s;
+  }
+  .box, .flaps, .check, .seal {
     transition: transform .68s cubic-bezier(.22,.72,.24,1), opacity .42s;
   }
   .parcel[data-phase="Complete"] .seal { transition-delay: .18s; }

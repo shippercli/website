@@ -45,7 +45,7 @@ export default function DeploymentJourney() {
       if (!scene.current || reduced.matches || scene.current.contains(document.activeElement)) return;
       const { top, height } = scene.current.getBoundingClientRect();
       // On phones the parcel sits above the terminal. Keep both in view
-      // when the cube drops, even when the scene nearly fills the screen.
+      // as the stages change, even when the scene nearly fills the screen.
       const space = Math.max(window.innerHeight - height, window.innerHeight * .3);
       setPhase(top > space * .8 ? "Validate" : top > space * .2 ? "Plan" : "Apply");
     }

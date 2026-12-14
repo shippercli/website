@@ -36,6 +36,16 @@ export default function PaperParcel({ phase }: { phase: string }) {
             <path fill="#0034ae" opacity=".45" d="M230 72 299 44 230 111 161 117Z" />
           </g>
         </g>
+        <g className={styles.launch}>
+          <g className={styles.arrow}>
+            <path fill="url(#blue)" d="M205 94H255V212L230 227 205 212Z" />
+            <path fill="#0737be" d="M230 94H255V212L230 227Z" />
+            <path fill="#042d98" d="M205 96H255V137L205 120Z" />
+            <path fill="url(#blue)" d="M230 25 120 137 230 104 340 137Z" />
+            <path fill="#0737be" d="M230 25V104L340 137Z" />
+            <path fill="#6ba6ff" d="M230 25 120 137 198 88Z" />
+          </g>
+        </g>
         <path fill="url(#paper)" d="M104 239 230 290V403L104 350Z" />
         <path fill="url(#shade)" d="M356 239 230 290V403L356 350Z" />
         <g className={styles.flaps}>
