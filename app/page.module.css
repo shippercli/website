@@ -50,6 +50,8 @@
 :global([data-theme="dark"]) .hero::before,
 :global([data-theme="dark"]) .ribbon {
   filter: brightness(.54) saturate(1.4);
+}
+:global([data-theme="dark"]) .hero::before {
   mask-image: linear-gradient(90deg, transparent, #0003 40%, black 70%);
 }
 
@@ -86,7 +88,11 @@
 .compare { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; color: var(--accent); }
 .compare:hover { text-decoration: underline; }
 
-.docs { padding-block: clamp(4rem, 8vw, 9rem); overflow: clip; }
+.docs {
+  padding-block: clamp(4rem, 8vw, 9rem);
+  overflow: clip;
+  overflow-clip-margin: 3rem;
+}
 .docs p { max-width: min(49%, 39ch); }
 .ribbon {
   position: absolute;
@@ -96,7 +102,14 @@
   height: 100%;
   z-index: -1;
   pointer-events: none;
-  mask-image: linear-gradient(transparent, black 24%);
+  overflow: visible;
+}
+/* The initial cover conceals the ribbon until scroll position is known. */
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .pageCover { visibility: hidden; }
+}
+@media (width >= 540px) {
+  :global([data-theme="dark"]) .pageFade { fill: url(#page-side); }
 }
 
 /* Keep the flight path and the open box on the same canvas. */
@@ -164,9 +177,6 @@
   .docs { padding-bottom: max(52vw, 16rem); }
   .ribbon { width: 155%; height: auto; }
   .docs p { max-width: 32ch; }
-  .ribbon, :global([data-theme="dark"]) .ribbon {
-    mask-image: linear-gradient(transparent calc(100% - 51vw), black calc(100% - 39vw));
-  }
 }
 .list {
   display: grid;
