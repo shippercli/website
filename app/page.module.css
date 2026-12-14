@@ -103,9 +103,9 @@
   pointer-events: none;
   overflow: visible;
 }
-/* The initial cover conceals the ribbon until scroll position is known. */
+.cloth { filter: drop-shadow(12px 16px 12px #112c5980); }
 @media (scripting: none), (prefers-reduced-motion: reduce) {
-  .pageCover { visibility: hidden; }
+  .cloth { visibility: visible; }
 }
 :global([data-theme="dark"]) .ribbon { filter: url(#night-pages); }
 .pageShade { display: none; }

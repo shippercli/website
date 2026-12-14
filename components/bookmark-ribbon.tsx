@@ -5,8 +5,8 @@ import styles from "@/app/page.module.css";
 
 export default function BookmarkRibbon() {
   const art = useRef<SVGSVGElement>(null);
-  const overlay = useRef<SVGGElement>(null);
-  const edge = useRef<SVGLinearGradientElement>(null);
+  const cloth = useRef<SVGGElement>(null);
+  const edge = useRef<SVGRectElement>(null);
   const flight = useRef<SVGGElement>(null);
   const roll = useRef<SVGGElement>(null);
   const coil = useRef<SVGPathElement>(null);
@@ -27,11 +27,13 @@ export default function BookmarkRibbon() {
         ? 1 : Math.max(0, 1 - remaining / travel);
       if (progress === previous) return;
       previous = progress;
-      const paper = overlay.current!;
       const spool = flight.current!;
-      paper.setAttribute("visibility", progress < 1 ? "visible" : "hidden");
       spool.setAttribute("visibility", progress > 0 && progress < 1 ? "visible" : "hidden");
-      if (progress === 1) return;
+      cloth.current!.setAttribute("visibility", progress > .25 ? "visible" : "hidden");
+      if (progress === 1) {
+        edge.current!.setAttribute("transform", "translate(830 362)");
+        return;
+      }
 
       // The first third of the scroll carries the roll over the paper.
       // Switch clipping planes at the apex, when the roll clears the edge.
@@ -47,12 +49,11 @@ export default function BookmarkRibbon() {
       const position = `translate(${x} ${y}) rotate(${tilt})`;
       const width = .7 + .12 * jump + .14 * drop;
       const radius = Math.sqrt(1 - drop);
-      const opacity = String(Math.min(1, (1 - drop) * 18));
-      edge.current!.setAttribute("gradientTransform", behind ? "translate(0 -20)" : position);
+      // Reveal only the fabric above the spool. Its shadow follows the same edge.
+      edge.current!.setAttribute("transform", position);
       roll.current!.setAttribute("transform", `${position} scale(${width} ${radius})`);
       coil.current!.setAttribute("transform", `rotate(${180 * (1 - jump) - 540 * drop})`);
-      paper.setAttribute("opacity", opacity);
-      spool.setAttribute("opacity", opacity);
+      spool.setAttribute("opacity", String(Math.min(1, (1 - drop) * 18)));
     }
 
     function schedule() {
@@ -78,7 +79,7 @@ export default function BookmarkRibbon() {
     <svg ref={art} className={styles.ribbon} aria-hidden="true"
       viewBox="0 0 1086 362" preserveAspectRatio="none">
       <defs>
-        <image id="bookmark-art" href="/bookmark.webp" width="1086" height="362" />
+        <image id="fabric-source" href="/bookmark.webp" width="1086" height="362" />
         <linearGradient id="page-top" x2="0" y2=".33">
           <stop stopColor="white" stopOpacity="0" />
           <stop offset=".2" stopColor="white" stopOpacity=".09" />
@@ -108,23 +109,14 @@ export default function BookmarkRibbon() {
           <rect width="1086" height="362" fill="url(#page-top)" />
           <rect className={styles.pageShade} width="1086" height="362" fill="url(#page-side)" />
         </mask>
-        <linearGradient id="unroll" ref={edge} gradientTransform="translate(0 -20)"
-          gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-6" y2="7">
-          <stop stopColor="white" stopOpacity="0" />
-          <stop offset="1" stopColor="white" />
-        </linearGradient>
-        <mask id="unrolled-paper" maskUnits="userSpaceOnUse" x="685" y="0" width="315" height="362">
-          <rect x="685" y="0" width="315" height="362" fill="url(#unroll)" />
-        </mask>
-        <linearGradient id="paper-edges">
-          <stop stopColor="white" stopOpacity="0" />
-          <stop offset=".12" stopColor="white" />
-          <stop offset=".8" stopColor="white" />
-          <stop offset="1" stopColor="white" stopOpacity="0" />
-        </linearGradient>
-        <mask id="paper-patch">
-          <rect x="685" y="0" width="315" height="362" fill="url(#paper-edges)" />
-        </mask>
+        <clipPath id="fabric">
+          <path d="M809 55L906 34Q920 31 928 48L892 57
+            C870 111 866 240 862 301L804 242 732 308
+            C748 211 772 64 809 55Z" />
+        </clipPath>
+        <clipPath id="unroll">
+          <rect ref={edge} x="-220" y="-400" width="440" height="400" transform="translate(830 362)" />
+        </clipPath>
         <linearGradient id="satin" x2="0" y2="1">
           <stop stopColor="#041b61" />
           <stop offset=".28" stopColor="#408bff" stopOpacity=".5" />
@@ -137,7 +129,7 @@ export default function BookmarkRibbon() {
           <stop offset="1" stopColor="#0d295c" stopOpacity="0" />
         </radialGradient>
         <clipPath id="behind-page">
-          <path d="M685 111V-50H1000V25Z" />
+          <path d="M685 111V-50H1000V27L840 69Z" />
         </clipPath>
         <clipPath id="tails">
           <path d="M680 -50H965V240H868L862 302 804 242 732 309 738 240H680Z" />
@@ -147,24 +139,17 @@ export default function BookmarkRibbon() {
         </clipPath>
       </defs>
 
-      <g mask="url(#page-fade)">
-        <use href="#bookmark-art" />
-        {/* Continue both sides of the diagonal page edge over the hidden fabric. */}
-        <g ref={overlay} className={styles.pageCover} mask="url(#unrolled-paper)">
-          <g mask="url(#paper-patch)">
-            <use href="#bookmark-art" transform="translate(-1552 0) scale(2.35 1)" />
-            <g clipPath="url(#behind-page)">
-              <use href="#bookmark-art" x="480" />
-            </g>
-            <path d="M685 111L1000 25" stroke="white" strokeWidth="2" />
-          </g>
+      <image href="/paper-wall.webp" width="1086" height="362" mask="url(#page-fade)" />
+      <g ref={cloth} className={styles.cloth} visibility="hidden">
+        <g clipPath="url(#unroll)">
+          <use href="#fabric-source" clipPath="url(#fabric)" />
         </g>
       </g>
       <g ref={flight} visibility="hidden">
         <g ref={roll}>
           <ellipse cx="5" cy="23" rx="78" ry="20" fill="url(#curl-shadow)" />
           <g clipPath="url(#spool)">
-            <use href="#bookmark-art" transform="translate(-1230 -150) scale(1.5 1)" />
+            <use href="#fabric-source" transform="translate(-1230 -150) scale(1.5 1)" />
             <rect x="-74" y="-23" width="134" height="46" fill="url(#satin)" />
           </g>
           <ellipse cx="59" rx="10" ry="23" fill="#082769" stroke="#4382ec" strokeWidth="1.5" />
