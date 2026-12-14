@@ -48,10 +48,18 @@
   border-bottom-left-radius: .35rem;
 }
 .stages {
-  display: flex;
-  justify-content: space-between;
-  gap: .5rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   border-bottom: 1px solid #ffffff36;
+}
+.stages i {
+  position: absolute;
+  bottom: 0;
+  width: calc(100% / 3);
+  height: 3px;
+  background: #86caff;
+  pointer-events: none;
 }
 .stages button {
   font-weight: 580;
@@ -61,7 +69,9 @@
 .stages span { margin-right: .25rem; font-size: .82em; color: #aac3e9; }
 .stages button[aria-pressed="true"], .stages button:hover, .stages button[aria-pressed="true"] span {
   color: #86caff;
-  border-color: currentColor;
+}
+.stages button:hover {
+  background: #86caff0f;
 }
 .screen {
   padding-block: 1.6rem;
@@ -90,18 +100,65 @@
 .terminal button:focus-visible { outline-color: white; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .stages i { transition: translate .35s cubic-bezier(.22,1,.36,1); }
+  .stages span { display: inline-block; transition: transform .24s ease-out; }
+  .stages button[aria-pressed="true"] span { transform: translateY(-2px); }
+  .controls button, .terminal::after { transition: transform .25s ease-out; }
+  .controls button:active { transform: scale(.96); }
+  .terminal::after { transform-origin: top right; }
+  .terminal:is(:hover, :focus-within)::after { transform: scale(1.45); }
+  .terminal[data-phase="Running"]::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    inset-inline: .75rem;
+    height: 3px;
+    background: #86caff;
+    transform-origin: left;
+    animation: progress 1.6s linear both;
+  }
+  .parcel[data-phase="Validate"] .check,
+  .parcel:is([data-phase="Plan"], [data-phase="Apply"]) .cube,
+  .parcel:is([data-phase="Plan"], [data-phase="Apply"]) .sheet {
+    animation: suspend 3.2s ease-in-out infinite var(--ambient, running);
+  }
+  .parcel .sheet { --height: -7px; }
+  .parcel .contents g:nth-child(2) .sheet { animation-delay: -.55s; }
+  .parcel[data-phase="Complete"] .seal path:last-child {
+    animation: stamp .45s .35s cubic-bezier(.2,.8,.25,1.3) backwards;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .lines div:last-child::after { animation: cursor 1.4s step-end infinite var(--ambient, running); }
   .contents, .box, .flaps, .check, .seal {
     transition: transform .68s cubic-bezier(.22,.72,.24,1), opacity .42s;
   }
   .parcel[data-phase="Complete"] .seal { transition-delay: .18s; }
   .scene[data-started="true"] .parcel[data-phase="Validate"] .fold { animation: fold .65s ease-out both; }
-  .parcel[data-phase="Plan"] .cube { animation: lift .8s ease-out both; }
+  .parcel[data-phase="Plan"] .cube {
+    animation: lift .8s ease-out both, suspend 3.2s ease-in-out .8s infinite var(--ambient, running);
+  }
+  @supports (animation-timeline: view()) {
+    .panel, .parcel {
+      animation: assemble linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    .parcel { --angle: -9deg; }
+  }
   :where(.scene[data-started="true"]) .lines div { animation: print .34s ease-out both; }
   .lines div:nth-child(2) { animation-delay: .2s; }
   .lines div:nth-child(3) { animation-delay: .4s; }
   .lines div:nth-child(4) { animation-delay: .6s; }
 }
 
+@keyframes assemble {
+  from { transform: perspective(55rem) translateY(3rem) rotateX(-15deg) rotateZ(var(--angle, 3deg)); }
+}
+@keyframes progress { from { transform: scaleX(0); } }
+@keyframes stamp { from { transform: scale(1.5); opacity: 0; } }
+@keyframes suspend { 50% { translate: 0 var(--height, -14px); } }
+@keyframes cursor { 60% { opacity: .2; } }
 @keyframes lift { from { transform: translateY(55px); } }
 @keyframes fold { from { transform: rotate(-25deg) scaleY(.1); } }
 @keyframes print { from { opacity: 0; transform: translateY(5px); } }
@@ -110,8 +167,7 @@
   .demo { padding-top: 1.5rem; scroll-margin-top: 0; }
   .scene { grid-template-columns: 33% minmax(0, 1fr); gap: 4%; margin-top: 1.1rem; }
   .terminal { padding: 0 1rem 1rem; }
-  .stages { gap: 0; }
-  .stages button { flex: 1; min-height: 48px; font-size: .9rem; padding: .7rem 0; }
+  .stages button { min-height: 48px; font-size: .9rem; padding: .7rem 0; }
   .screen { min-height: 11.5rem; padding-block: 1rem; font-size: .84rem; line-height: 1.5; }
   .lines { margin-top: .75rem; }
   .caption { padding-top: .15rem; min-height: 46px; }

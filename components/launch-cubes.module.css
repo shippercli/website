@@ -11,9 +11,15 @@
   fill: none;
   stroke: #2764bd;
   stroke-width: 1.25;
-  stroke-dasharray: 3 5;
+  stroke-dasharray: .7 1.1;
   stroke-linecap: round;
-  opacity: .7;
+  opacity: .8;
+}
+.spark {
+  display: none;
+  stroke-width: 3;
+  stroke-dasharray: 8 100;
+  stroke-dashoffset: 8;
 }
 :global([data-theme="dark"]) .route { stroke: #d7edff; }
 
@@ -107,12 +113,16 @@
 @media (prefers-reduced-motion: no-preference) {
   .pause { display: grid; place-items: center; }
   .pause:hover { background: var(--background); }
-  .route { animation: trace 1.2s linear infinite; }
+  .route use:first-of-type { animation: trace 1.4s linear infinite; }
+  .spark {
+    display: block;
+    animation: transmit 3.6s ease-in-out infinite;
+  }
   .float {
     animation: unpack .85s cubic-bezier(.22,.85,.25,1) var(--delay) backwards,
       bob 3.6s ease-in-out calc(.85s + var(--delay) * 3) infinite;
   }
-  .flight[data-paused="true"] .route { animation-play-state: paused; }
+  .flight[data-paused="true"] .route use { animation-play-state: paused; }
   /* Always land each cube on its button, even if paused during launch. */
   .flight[data-paused="true"] .float,
   .stop:is(:hover, :focus-visible) .float { animation-play-state: running, paused; }
@@ -122,7 +132,12 @@
   .stop:is(:hover, :focus-visible) .label { translate: 0; }
 }
 
-@keyframes trace { to { stroke-dashoffset: -32; } }
+@keyframes trace { to { stroke-dashoffset: -7.2; } }
+@keyframes transmit {
+  0%, 82%, 100% { opacity: 0; }
+  9%, 72% { opacity: 1; }
+  82%, 100% { stroke-dashoffset: -100; }
+}
 @keyframes unpack {
   from { transform: translate(var(--x), var(--y)) scale(.15) rotate(-35deg); opacity: 0; }
   60% { opacity: 1; }

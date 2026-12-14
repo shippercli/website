@@ -95,8 +95,9 @@ export default function DeploymentJourney() {
           <div className={styles.scene} ref={scene} data-started={run > 0}>
             <PaperParcel key={run} phase={phase} />
             <div className={styles.panel}>
-              <div className={styles.terminal}>
+              <div className={styles.terminal} data-phase={phase}>
                 <div role="group" aria-label="Demo stage" className={styles.stages}>
+                  <i aria-hidden="true" style={{ translate: `${100 * stages.indexOf(stage)}% 0` }} />
                   {stages.map((step, index) => (
                     <button key={step} ref={button => { stageButtons.current[index] = button; }}
                       aria-pressed={stage === step} onClick={() => select(step)}>

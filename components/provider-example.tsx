@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import styles from "./provider-example.module.css";
 
 const fields = {
@@ -14,6 +14,44 @@ const fields = {
 };
 
 type Field = keyof typeof fields | "provider";
+
+// Connect the selected YAML token to the start of its output line. Measure
+// layout coordinates so the paper entrance doesn't distort the curve.
+function Trace() {
+  const ref = useRef<SVGSVGElement>(null);
+
+  useLayoutEffect(() => {
+    const svg = ref.current!;
+    const example = svg.parentElement!;
+    const [from, to] = example.querySelectorAll<HTMLButtonElement>('button[data-active="true"]');
+    const paper = example.querySelector<HTMLElement>(`.${styles.paper}`)!;
+    const terminal = example.querySelector<HTMLElement>(`.${styles.terminal}`)!;
+    const path = svg.querySelector("path")!;
+
+    function draw() {
+      if (!svg.clientWidth) return;
+      const x = paper.offsetLeft + from.offsetLeft + from.offsetWidth + 8;
+      const y = paper.offsetTop + from.offsetTop + from.offsetHeight / 2;
+      const end = terminal.offsetLeft + parseFloat(getComputedStyle(terminal).paddingLeft) - 7;
+      const line = terminal.offsetTop + to.offsetTop + to.offsetHeight / 2;
+      const mid = (paper.offsetLeft + paper.offsetWidth + terminal.offsetLeft) / 2;
+      path.setAttribute("d", `M${x} ${y} H${Math.max(x, mid - 42)} C${mid + 12} ${y} ${mid - 12} ${line} ${end} ${line}`);
+    }
+
+    draw();
+    const observer = new ResizeObserver(draw);
+    for (const el of [svg, paper, terminal, from, to]) observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <svg ref={ref} aria-hidden="true" className={styles.trace}>
+      <defs><path id="config-route" pathLength="100" /></defs>
+      <use href="#config-route" />
+      <use href="#config-route" />
+    </svg>
+  );
+}
 
 export default function ProviderExample({ slug, description }: { slug: string; description: string }) {
   const values = {
@@ -98,8 +136,9 @@ export default function ProviderExample({ slug, description }: { slug: string; d
           <span className={styles.success}>✓ Deployment complete</span>
         </code>
       </div>
+      <Trace key={`${slug}-${current}`} />
       <div className={styles.note} role="status" aria-atomic="true">
-        <strong data-field={current}>{values[current][1]}</strong>
+        <strong key={current} data-field={current}>{values[current][1]}</strong>
         <span>{values[current][2]}</span>
       </div>
     </div>

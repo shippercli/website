@@ -1,4 +1,5 @@
 .example {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.65rem;
@@ -101,6 +102,20 @@
   background: var(--ink);
 }
 
+.trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #5397f6;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.trace use:first-of-type { opacity: .65; }
+.trace use:last-of-type { display: none; }
+
 @media (max-width: 860px) {
   .example { gap: 1.2rem; }
   .paper, .terminal { padding: 1rem; }
@@ -108,6 +123,7 @@
 }
 
 @media (max-width: 740px) {
+  .trace { display: none; }
   .example { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
   .paper, .terminal { padding: .85rem 1rem; }
   .title { padding-bottom: .55rem; margin-bottom: .65rem; }
@@ -118,11 +134,55 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mark::before { animation: highlight .4s cubic-bezier(.22,1,.36,1) both; }
-  .terminal .mark::before { animation-delay: .14s; }
+  .trace use:first-of-type {
+    stroke-dasharray: 100;
+    animation: draw .42s ease-out backwards;
+  }
+  .trace use:last-of-type {
+    display: block;
+    stroke-width: 3.5;
+    stroke-dasharray: 10 100;
+    animation: send 3s ease-in-out infinite var(--ambient, running);
+  }
+  .mark[data-active="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 8% -.15em;
+    border-radius: .3em;
+    pointer-events: none;
+    animation: ping 3s ease-out infinite var(--ambient, running);
+  }
+  .terminal .mark[data-active="true"]::after { animation-delay: .85s; }
+  .note strong { animation: tag .26s ease-out; }
+  .paper::before, .paper::after { animation: fan .45s cubic-bezier(.22,1,.36,1); }
+  /* Keep the terminal as the offset parent of each traced value. */
+  .terminal .output, .terminal .success {
+    animation: print .34s ease-out backwards;
+  }
+  .terminal .success { animation-delay: .14s; }
+  @supports (animation-timeline: view()) {
+    .example {
+      animation: open linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+      transform-origin: center top;
+    }
+  }
   .paper::before, .paper::after { transition: transform .3s ease-out; }
   .example:has(.mark:is(:hover, :focus-visible)) .paper::before { transform: rotate(3.5deg); }
   .example:has(.mark:is(:hover, :focus-visible)) .paper::after { transform: rotate(-2.5deg); }
   .mark::before { transition: box-shadow .18s ease-out; }
 }
-@keyframes highlight { from { transform: scaleY(.85) rotate(-1deg); } }
+@keyframes draw { from { stroke-dashoffset: 100; } }
+@keyframes send {
+  0% { stroke-dashoffset: 10; }
+  32%, 100% { stroke-dashoffset: -100; }
+}
+@keyframes ping {
+  0% { box-shadow: 0 0 0 1px var(--ink); }
+  25%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+@keyframes fan { from { transform: rotate(0) translateY(-14px); } }
+@keyframes print { from { opacity: .35; } }
+@keyframes open { from { transform: perspective(70rem) rotateX(-9deg) translateY(3rem); } }
+@keyframes tag { from { transform: scale(.85) rotate(-6deg); } }

@@ -40,11 +40,14 @@ export default function LaunchHero(props: Props) {
 
 function LaunchCubes({ stages, onChoose }: Props) {
   const [paused, setPaused] = useState(false);
+  const motionLabel = paused ? "Resume looping animations" : "Pause looping animations";
 
   return (
     <div className={styles.flight} data-paused={paused}>
       <svg className={styles.route} aria-hidden="true" viewBox="0 0 1000 500" preserveAspectRatio="none">
-        <path d="M701 324 C658 301 657 256 699 253 S835 264 802 187 S905 181 913 100 Q918 56 969 46" />
+        <defs><path id="launch-route" pathLength="100" d="M701 324 C658 301 657 256 699 253 S835 264 802 187 S905 181 913 100 Q918 56 969 46" /></defs>
+        <use href="#launch-route" />
+        <use href="#launch-route" className={styles.spark} />
       </svg>
       {stages.map((stage, index) => (
         <button key={stage} type="button" className={styles.stop}
@@ -75,7 +78,7 @@ function LaunchCubes({ stages, onChoose }: Props) {
         </button>
       ))}
       <button type="button" className={styles.pause}
-        aria-label={paused ? "Resume cube animation" : "Pause cube animation"}
+        aria-label={motionLabel} title={motionLabel}
         onClick={() => setPaused(!paused)}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <path d={paused ? "M4 2L14 8 4 14Z" : "M3 2H6V14H3Z M10 2H13V14H10Z"} />
