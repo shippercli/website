@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import LaunchHero from "./launch-cubes";
 import PaperParcel from "./paper-parcel";
 import styles from "./deployment-demo.module.css";
 
@@ -17,7 +18,8 @@ const output = {
   Cancelled: ["Deployment cancelled.", "No changes made."],
 };
 
-export default function DeploymentDemo() {
+export default function DeploymentJourney() {
+  const stageButtons = useRef<Array<HTMLButtonElement | null>>([]);
   const action = useRef<HTMLButtonElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState(0);
@@ -78,53 +80,61 @@ export default function DeploymentDemo() {
   const playing = mode === "play" && phase !== "Apply";
 
   return (
-    <section className={styles.demo} id="demo" aria-labelledby="demo-heading">
-      <div className="wrap">
-        <h2 id="demo-heading">Unfold the plan.</h2>
-        <p>Preview changes before you deploy.</p>
-        <div className={styles.scene} ref={scene} data-started={run > 0}>
-          <PaperParcel key={run} phase={phase} />
-          <div className={styles.panel}>
-            <div className={styles.terminal}>
-              <div role="group" aria-label="Demo stage" className={styles.stages}>
-                {stages.map((step, index) => (
-                  <button key={step} aria-pressed={stage === step} onClick={() => select(step)}>
-                    <span aria-hidden="true">{index < stages.indexOf(stage) || phase === "Complete" ? "✓" : "0" + (index + 1)}</span> {step}
+    <>
+      <LaunchHero stages={stages} onChoose={index => {
+        select(stages[index]);
+        stageButtons.current[index]?.focus({ preventScroll: true });
+        scene.current?.scrollIntoView({ block: "center" });
+      }} />
+      <section className={styles.demo} id="demo" aria-labelledby="demo-heading">
+        <div className="wrap">
+          <h2 id="demo-heading">Unfold the plan.</h2>
+          <p>Preview changes before you deploy.</p>
+          <div className={styles.scene} ref={scene} data-started={run > 0}>
+            <PaperParcel key={run} phase={phase} />
+            <div className={styles.panel}>
+              <div className={styles.terminal}>
+                <div role="group" aria-label="Demo stage" className={styles.stages}>
+                  {stages.map((step, index) => (
+                    <button key={step} ref={button => { stageButtons.current[index] = button; }}
+                      aria-pressed={stage === step} onClick={() => select(step)}>
+                      <span aria-hidden="true">{index < stages.indexOf(stage) || phase === "Complete" ? "✓" : "0" + (index + 1)}</span> {step}
+                    </button>
+                  ))}
+                </div>
+                <div className={styles.screen} role="status" aria-atomic="true">
+                  <code><b>$</b> vendor/bin/shipper {stage.toLowerCase()}{stage !== "Validate" && <> api <span>--profile=production</span></>}</code>
+                  <div key={run + phase} className={styles.lines}>
+                    {output[phase].map(line => <div key={line}>{line}</div>)}
+                  </div>
+                </div>
+                <div className={styles.controls}>
+                  <button ref={action} aria-disabled={phase === "Running"} onClick={() => {
+                    if (phase === "Running") return;
+                    if (finished) replayDemo();
+                    else select(next);
+                  }}>
+                    {finished ? "Replay demo" : phase === "Running" ? "Deploying…" :
+                      phase === "Apply" ? "Confirm demo" : "Next: " + next + " →"}
                   </button>
-                ))}
-              </div>
-              <div className={styles.screen} role="status" aria-atomic="true">
-                <code><b>$</b> vendor/bin/shipper {stage.toLowerCase()}{stage !== "Validate" && <> api <span>--profile=production</span></>}</code>
-                <div key={run + phase} className={styles.lines}>
-                  {output[phase].map(line => <div key={line}>{line}</div>)}
+                  {phase === "Apply" && <button onClick={() => {
+                    select("Cancelled");
+                    action.current?.focus();
+                  }}>Cancel</button>}
                 </div>
               </div>
-              <div className={styles.controls}>
-                <button ref={action} aria-disabled={phase === "Running"} onClick={() => {
-                  if (phase === "Running") return;
-                  if (finished) replayDemo();
-                  else select(next);
-                }}>
-                  {finished ? "Replay demo" : phase === "Running" ? "Deploying…" :
-                    phase === "Apply" ? "Confirm demo" : "Next: " + next + " →"}
-                </button>
-                {phase === "Apply" && <button onClick={() => {
-                  select("Cancelled");
-                  action.current?.focus();
-                }}>Cancel</button>}
+              <div className={styles.caption}>
+                <span>Simulation only</span>
+                {!finished && phase !== "Running" && (
+                  <button onClick={playing ? () => setMode("manual") : replayDemo}>
+                    {playing ? "Ⅱ Pause" : "↻ Replay demo"}
+                  </button>
+                )}
               </div>
-            </div>
-            <div className={styles.caption}>
-              <span>Simulation only</span>
-              {!finished && phase !== "Running" && (
-                <button onClick={playing ? () => setMode("manual") : replayDemo}>
-                  {playing ? "Ⅱ Pause" : "↻ Replay demo"}
-                </button>
-              )}
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
