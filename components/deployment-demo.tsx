@@ -20,9 +20,21 @@ const output = {
 export default function DeploymentDemo() {
   const action = useRef<HTMLButtonElement>(null);
   const scene = useRef<HTMLDivElement>(null);
+  const [run, setRun] = useState(0);
   const [phase, setPhase] = useState<Phase>("Validate");
   const [mode, setMode] = useState<"scroll" | "manual" | "play">("scroll");
   const stage = phase === "Validate" || phase === "Plan" ? phase : "Apply";
+
+  useEffect(() => {
+    if (!scene.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < .3) return;
+      setRun(current => current || 1);
+      observer.disconnect();
+    }, { threshold: .3 });
+    observer.observe(scene.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (mode !== "scroll") return;
@@ -51,6 +63,7 @@ export default function DeploymentDemo() {
   }, [mode, phase]);
 
   function replayDemo() {
+    setRun(current => current + 1);
     setPhase("Validate");
     setMode("play");
   }
@@ -69,8 +82,8 @@ export default function DeploymentDemo() {
       <div className="wrap">
         <h2 id="demo-heading">Unfold the plan.</h2>
         <p>Preview changes before you deploy.</p>
-        <div className={styles.scene} ref={scene}>
-          <PaperParcel phase={phase} />
+        <div className={styles.scene} ref={scene} data-started={run > 0}>
+          <PaperParcel key={run} phase={phase} />
           <div className={styles.panel}>
             <div className={styles.terminal}>
               <div role="group" aria-label="Demo stage" className={styles.stages}>
@@ -82,7 +95,7 @@ export default function DeploymentDemo() {
               </div>
               <div className={styles.screen} role="status" aria-atomic="true">
                 <code><b>$</b> vendor/bin/shipper {stage.toLowerCase()}{stage !== "Validate" && <> api <span>--profile=production</span></>}</code>
-                <div key={phase} className={styles.lines}>
+                <div key={run + phase} className={styles.lines}>
                   {output[phase].map(line => <div key={line}>{line}</div>)}
                 </div>
               </div>
@@ -103,7 +116,7 @@ export default function DeploymentDemo() {
             </div>
             <div className={styles.caption}>
               <span>Simulation only</span>
-              {!finished && (
+              {!finished && phase !== "Running" && (
                 <button onClick={playing ? () => setMode("manual") : replayDemo}>
                   {playing ? "Ⅱ Pause" : "↻ Replay demo"}
                 </button>
