@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import BookmarkRibbon from "./bookmark-ribbon";
 import ProviderExample from "./provider-example";
 import styles from "@/app/page.module.css";
 
@@ -50,7 +51,8 @@ export function DocsBookmark() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className={styles.docs} data-open={open}>
+    <section className={styles.docs}>
+      <BookmarkRibbon />
       <div className="wrap">
         <h2>Explore the docs.</h2>
         <p>Learn how to define <code>shipper.yml</code>, preview changes, and deploy with your provider.</p>
