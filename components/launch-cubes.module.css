@@ -1,0 +1,148 @@
+.flight {
+  position: absolute;
+  inset: var(--flight-top, 0) 0 0;
+  pointer-events: none;
+  container-type: size;
+}
+
+.route {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #2764bd;
+  stroke-width: 1.25;
+  stroke-dasharray: .7 1.1;
+  stroke-linecap: round;
+  opacity: .8;
+}
+.spark {
+  display: none;
+  stroke-width: 3;
+  stroke-dasharray: 8 100;
+  stroke-dashoffset: 8;
+}
+:global([data-theme="dark"]) .route { stroke: #d7edff; }
+
+.stop {
+  --edge: min(6.7cqw, 12.5cqh);
+  --half: calc(var(--edge) / 2);
+  width: calc(1.48 * var(--edge));
+  aspect-ratio: 1;
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  border-radius: 22%;
+}
+
+.stop:nth-of-type(1) { left: 70%; top: 51%; --delay: 0ms; --x: 0; --y: 12cqh; }
+.stop:nth-of-type(2) { left: 80.2%; top: 37%; --delay: 120ms; --x: -10cqw; --y: 26cqh; }
+.stop:nth-of-type(3) { left: 91.3%; top: 20%; --delay: 240ms; --x: -21cqw; --y: 43cqh; }
+
+.float { width: var(--edge); aspect-ratio: 1; pointer-events: none; }
+.cube {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-25deg) rotateY(-43deg);
+}
+
+.cube > span {
+  position: absolute;
+  inset: -.2px;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 1px #fff9;
+}
+.top {
+  transform: rotateX(90deg) translateZ(var(--half));
+  background: linear-gradient(140deg, #fff 20%, #edf4ff 100%);
+}
+.front {
+  display: grid;
+  place-items: center;
+  color: #1558c7;
+  transform: translateZ(var(--half));
+  background: linear-gradient(135deg, #fff 20%, #cbd9ed);
+}
+.side {
+  transform: rotateY(90deg) translateZ(var(--half));
+  background: linear-gradient(160deg, #b4d7fb, #588fcc);
+}
+.front svg { width: 52%; }
+.stop:is(:hover, :focus-visible) .front { background: #175ada; color: white; }
+.stop:is(:hover, :focus-visible) .side { background: #073688; }
+
+.label {
+  pointer-events: none;
+  position: absolute;
+  right: 106%;
+  padding: .3em .6em;
+  font-size: clamp(.8rem, 1.2vw, 1rem);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--foreground);
+  background: var(--background);
+  box-shadow: var(--paper-shadow);
+  border-radius: .35rem;
+  opacity: 0;
+}
+.stop:is(:hover, :focus-visible) .label { opacity: 1; }
+
+.pause {
+  display: none;
+  position: absolute;
+  right: 4%;
+  bottom: 6%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  pointer-events: auto;
+}
+
+@media (width < 480px), (width < 540px) and (height > 500px) {
+  .flight { inset: auto 0 0 auto; width: 172%; height: 86vw; }
+  .pause { right: 3.5%; }
+  .stop { --edge: 6.4cqw; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pause { display: grid; place-items: center; }
+  .pause:hover { background: var(--background); }
+  .route use:first-of-type { animation: trace 1.4s linear infinite; }
+  .spark {
+    display: block;
+    animation: transmit 3.6s ease-in-out infinite;
+  }
+  .float {
+    animation: unpack .85s cubic-bezier(.22,.85,.25,1) var(--delay) backwards,
+      bob 3.6s ease-in-out calc(.85s + var(--delay) * 3) infinite;
+  }
+  .flight[data-paused="true"] .route use { animation-play-state: paused; }
+  /* Always land each cube on its button, even if paused during launch. */
+  .flight[data-paused="true"] .float,
+  .stop:is(:hover, :focus-visible) .float { animation-play-state: running, paused; }
+  .cube { transition: transform .36s cubic-bezier(.22,1,.36,1); }
+  .stop:is(:hover, :focus-visible) .cube { transform: translateY(-10%) rotateX(calc(-15deg + var(--tilt, 0deg))) rotateY(calc(-19deg + var(--turn, 0deg))); }
+  .label { transition: opacity .16s, translate .2s ease-out; translate: 8px; }
+  .stop:is(:hover, :focus-visible) .label { translate: 0; }
+}
+
+@keyframes trace { to { stroke-dashoffset: -7.2; } }
+@keyframes transmit {
+  0%, 82%, 100% { opacity: 0; }
+  9%, 72% { opacity: 1; }
+  82%, 100% { stroke-dashoffset: -100; }
+}
+@keyframes unpack {
+  from { transform: translate(var(--x), var(--y)) scale(.15) rotate(-35deg); opacity: 0; }
+  60% { opacity: 1; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-15%) rotate(5deg); }
+}

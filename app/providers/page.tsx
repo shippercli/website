@@ -12,9 +12,9 @@ export default async function ProvidersPage() {
         <header className="provider-index-header">
           <div>
             <div className="provider-index-eyebrow">Integration catalog</div>
-            <h1 className="provider-index-title">Choose the control plane behind your deploy.</h1>
+            <h1 className="provider-index-title">Choose your provider.</h1>
             <p className="provider-index-description">
-              One Shipper workflow, provider-specific capabilities. Compare what each integration can do before you connect an account.
+              Compare deployment options, configuration, and installation steps for each provider.
             </p>
           </div>
           <div className="provider-index-aside">

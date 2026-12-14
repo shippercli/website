@@ -11,8 +11,8 @@ export default function DocsPage() {
     <KnowledgeIndex
       kind="docs"
       eyebrow="Documentation"
-      title="Feature-by-feature deployment documentation"
-      description="Installation, configuration, sites, databases, previews, automation, and server provisioning organized as a systematic product manual."
+      title="The Shipper manual."
+      description="Set up Shipper, configure a provider, and deploy your first Laravel project."
       entries={docs}
       navigation={navigation}
       startSlug="getting-started"
