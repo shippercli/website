@@ -1,0 +1,117 @@
+.demo {
+  background: linear-gradient(var(--background), var(--background-alt) 65%, var(--background));
+  padding-top: clamp(2.5rem, 5vw, 5rem);
+  scroll-margin-top: 1.5rem;
+}
+
+.scene {
+  display: grid;
+  grid-template-columns: 39% minmax(0, 1fr);
+  gap: 5%;
+  align-items: center;
+  margin-top: 2rem;
+}
+
+.parcel { width: 100%; }
+.sheet { filter: drop-shadow(4px 10px 6px #29457448); }
+.check, .seal { opacity: 0; }
+.contents { transform: translateY(0); }
+.parcel[data-phase="Validate"] .check,
+.parcel[data-phase="Complete"] .seal { opacity: 1; }
+
+.parcel:is([data-phase="Validate"], [data-phase="Cancelled"], [data-phase="Running"], [data-phase="Complete"]) .contents {
+  transform: translateY(185px);
+  opacity: 0;
+}
+.parcel[data-phase="Apply"] .contents { transform: translateY(42px); }
+.parcel[data-phase="Complete"] .box { transform: translateY(-42px); }
+.flaps, .fold { transform-origin: center; transform-box: fill-box; }
+.parcel[data-phase="Complete"] .flaps { transform: scaleX(.53); opacity: 0; }
+
+.panel { min-width: 0; }
+.terminal {
+  position: relative;
+  color: #f3f8ff;
+  background: linear-gradient(115deg, #0d2b54, #031530);
+  box-shadow: var(--paper-shadow), 0 16px 30px #001a4826;
+  border-radius: .75rem;
+  padding: 0 clamp(1.2rem, 2.4vw, 2.25rem) 1.6rem;
+}
+.terminal::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: linear-gradient(45deg, #94b5df, white 50%, var(--background-alt) 51%);
+  border-bottom-left-radius: .35rem;
+}
+.stages {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  border-bottom: 1px solid #ffffff36;
+}
+.stages button {
+  font-weight: 580;
+  padding: 1.3rem .4rem;
+  border-bottom: 3px solid transparent;
+}
+.stages span { margin-right: .25rem; font-size: .82em; color: #aac3e9; }
+.stages button[aria-pressed="true"], .stages button:hover, .stages button[aria-pressed="true"] span {
+  color: #86caff;
+  border-color: currentColor;
+}
+.screen {
+  padding-block: 1.6rem;
+  min-height: 15.5rem;
+  font: clamp(.85rem, 1.2vw, 1.05rem)/1.65 var(--font-geist-mono), monospace;
+  overflow-wrap: anywhere;
+}
+.screen code { font-size: inherit; }
+.screen code span { white-space: nowrap; }
+.screen b { color: #82c9ff; }
+.lines { margin-top: 1.2rem; white-space: pre-wrap; color: #b6dafe; }
+.lines div:last-child::after {
+  content: "";
+  display: inline-block;
+  background: #64b7ff;
+  width: .56em;
+  height: 1.05em;
+  vertical-align: middle;
+  margin-left: .5em;
+}
+.controls, .caption { display: flex; align-items: center; gap: 1rem; }
+.controls button, .caption button { min-height: 44px; font-size: .93rem; font-weight: 600; }
+.controls button:first-child { background: #e4f2ff; color: #062044; padding-inline: 1rem; border-radius: .35rem; }
+.controls button:hover, .caption button:hover { text-decoration: underline; }
+.caption { justify-content: space-between; padding-top: .5rem; color: var(--text-secondary); font-size: .9rem; }
+.terminal button:focus-visible { outline-color: white; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .contents, .box, .flaps, .check, .seal {
+    transition: transform .68s cubic-bezier(.22,.72,.24,1), opacity .42s;
+  }
+  .parcel[data-phase="Complete"] .seal { transition-delay: .18s; }
+  .parcel[data-phase="Validate"] .fold { animation: fold .65s ease-out both; }
+  .parcel[data-phase="Plan"] .cube { animation: lift .8s ease-out both; }
+  .lines div { animation: print .34s ease-out both; }
+  .lines div:nth-child(2) { animation-delay: .2s; }
+  .lines div:nth-child(3) { animation-delay: .4s; }
+  .lines div:nth-child(4) { animation-delay: .6s; }
+}
+
+@keyframes lift { from { transform: translateY(55px); } }
+@keyframes fold { from { transform: rotate(-25deg) scaleY(.1); } }
+@keyframes print { from { opacity: 0; transform: translateY(5px); } }
+
+@media (max-width: 760px) {
+  .scene { grid-template-columns: 1fr; gap: 1rem; margin-top: .75rem; }
+  .parcel { height: clamp(150px, 30vh, 260px); }
+  .stages button { font-size: .9rem; padding: 1.2rem 0; }
+  .screen { min-height: 14.5rem; font-size: .81rem; }
+}
+@media (max-width: 430px) {
+  .stages span { display: none; }
+}

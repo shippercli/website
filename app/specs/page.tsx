@@ -10,9 +10,9 @@ export default function SpecsPage() {
   return (
     <KnowledgeIndex
       kind="specs"
-      eyebrow="System Blueprints"
-      title="Specifications for how Shipper works"
-      description="Design notes, architectural decisions, and internal references laid out like a product handbook instead of a loose markdown archive."
+      eyebrow="Specifications"
+      title="How Shipper works."
+      description="Explore the design of the CLI, provider interfaces, and deployment lifecycle."
       entries={specs}
       navigation={navigation}
     />

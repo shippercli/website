@@ -31,12 +31,12 @@ export function KnowledgeIndex({
   navigation: NavSections;
   startSlug?: string;
 }) {
-  const sectionNames = Object.keys(navigation);
+  const sectionNames = Object.keys(navigation).filter(section => navigation[section].length);
   const entryCount = entries.length;
   const firstEntry = entries[0];
 
   return (
-    <div className={"kb-page kb-index-page kb-index-page-" + kind}>
+    <main className={"kb-page kb-index-page kb-index-page-" + kind}>
       <div className="kb-page-inner">
         <section className="kb-hero">
           <div className="kb-hero-copy">
@@ -48,12 +48,11 @@ export function KnowledgeIndex({
             <p className="kb-description">{description}</p>
             <div className="kb-hero-actions">
               <Link href={"/" + kind + "/" + (startSlug ?? firstEntry?.slug ?? "")} className="kb-primary-action">
-                Read the first page <span aria-hidden="true">-&gt;</span>
+                Read the first page <span aria-hidden="true">→</span>
               </Link>
               <div className="kb-meta-strip" aria-label="Collection summary">
                 <span><strong>{entryCount}</strong> pages</span>
                 <span><strong>{sectionNames.length}</strong> sections</span>
-                <span>{kind === "docs" ? "Feature reference" : "Design reference"}</span>
               </div>
             </div>
           </div>
@@ -65,11 +64,11 @@ export function KnowledgeIndex({
             </div>
             <div className="kb-section-list">
               {sectionNames.map((section, index) => (
-                <div key={section} className="kb-section-row">
+                <Link key={section} href={`/${kind}/${navigation[section][0].slug}`} className="kb-section-row">
                   <span className="kb-section-number">{String(index + 1).padStart(2, "0")}</span>
                   <span className="kb-section-name">{section}</span>
                   <span className="kb-section-pages">{navigation[section]?.length ?? 0}</span>
-                </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -91,16 +90,18 @@ export function KnowledgeIndex({
                 <span className="kb-card-kind">{entry.label ?? (kind === "docs" ? "Doc" : "Spec")}</span>
               </div>
               <h2 className="kb-card-title">{entry.title}</h2>
-              <p className="kb-card-copy">{entry.description}</p>
+              {!entry.description.startsWith("![") && (
+                <p className="kb-card-copy">{entry.description.replaceAll("**", "")}</p>
+              )}
               <div className="kb-card-footer">
                 <span className="kb-card-section">{entry.label ?? (kind === "docs" ? "Documentation" : "Specification")}</span>
-                <span className="kb-card-link">Read page <span aria-hidden="true">-&gt;</span></span>
+                <span className="kb-card-link">Read page <span aria-hidden="true">→</span></span>
               </div>
             </Link>
           ))}
         </section>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -134,7 +135,7 @@ export function KnowledgeArticle({
         <aside className="kb-sidebar">
           <div className="kb-sidebar-inner">
             <div className="kb-sidebar-header">
-              <Link href={"/" + kind} className="kb-back-link">&lt;- Back to {kind === "docs" ? "docs" : "specs"}</Link>
+              <Link href={"/" + kind} className="kb-back-link">← Back to {kind === "docs" ? "docs" : "specs"}</Link>
               <div className="kb-panel-label">{kind === "docs" ? "Documentation" : "Specifications"}</div>
               <p className="kb-sidebar-copy">
                 {kind === "docs"
@@ -151,6 +152,7 @@ export function KnowledgeArticle({
                     {pages.map((page) => (
                       <Link
                         key={page.slug}
+                        aria-current={page.slug === currentSlug ? "page" : undefined}
                         href={"/" + kind + "/" + page.slug}
                         className={"kb-sidebar-link " + (page.slug === currentSlug ? "is-active" : "")}
                       >
@@ -176,15 +178,17 @@ export function KnowledgeArticle({
               {sectionPages.length > 0 ? <span>{sectionIndex + 1} of {sectionPages.length} in section</span> : null}
             </div>
             <h1 className="kb-article-title">{title}</h1>
-            <p className="kb-article-description">{description}</p>
+            {!description.startsWith("**") && !description.startsWith("![") && (
+              <p className="kb-article-description">{description}</p>
+            )}
           </header>
 
-          <article className="kb-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          <article className="kb-prose" dangerouslySetInnerHTML={{ __html: html.replace(/^\s*<h1>.*?<\/h1>/i, "") }} />
 
           <div className="kb-pager">
             {prev ? (
               <Link href={"/" + kind + "/" + prev.slug} className="kb-pager-card">
-                <span className="kb-pager-label">&lt;- Previous page</span>
+                <span className="kb-pager-label">← Previous page</span>
                 <span className="kb-pager-title">{prev.title}</span>
               </Link>
             ) : (
@@ -193,7 +197,7 @@ export function KnowledgeArticle({
 
             {next ? (
               <Link href={"/" + kind + "/" + next.slug} className="kb-pager-card kb-pager-card-next">
-                <span className="kb-pager-label">Next page -&gt;</span>
+                <span className="kb-pager-label">Next page →</span>
                 <span className="kb-pager-title">{next.title}</span>
               </Link>
             ) : (
