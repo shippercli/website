@@ -1,4 +1,5 @@
 .home {
+  overflow-x: clip;
   margin-top: calc(-1 * var(--header-height));
   --background-alt: #e9f1fd;
   /* One sheet beneath the demo and the provider examples. */
@@ -18,13 +19,15 @@
   text-wrap: balance;
 }
 
-.home h1 { font-size: clamp(4rem, 8.6vw, 8.6rem); }
+.home h1 { font-size: clamp(4rem, 8.6vw, 123.84px); }
 .hero p { max-width: 51%; }
 .home h2 { font-size: clamp(2.6rem, 5vw, 4.65rem); }
 .home p { margin-top: 1rem; font-size: clamp(1rem, 1.55vw, 1.35rem); }
 .home code { font-size: .9em; }
 
 .hero, .docs {
+  width: min(100%, 1440px);
+  margin-inline: auto;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -32,9 +35,20 @@
 }
 
 .hero {
-  min-height: clamp(550px, 53vw, 880px);
-  padding-block: var(--header-height) 7vw;
+  min-height: clamp(550px, 53vw, 763.2px);
+  padding-block: var(--header-height) min(7vw, 100.8px);
   --sky-start: black;
+}
+
+/* Extend the sky across the gutters independently of the paper scene. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 100vw;
+  z-index: -2;
   background: linear-gradient(var(--sky) 50%, transparent 98%);
 }
 
@@ -45,13 +59,14 @@
   z-index: -1;
   background: url("/hero.webp") center bottom / 100% 100% no-repeat;
   --sky-fade: linear-gradient(var(--sky-start), black 84%, #000c 90%, #0002 97%, transparent);
-  mask-image: var(--sky-fade);
+  mask-image: var(--sky-fade), var(--paper-edges, linear-gradient(black, black));
+  mask-composite: intersect;
 }
 
 :global([data-theme="dark"]) .hero::before {
   filter: url(#night-sky);
   --sky-fade: linear-gradient(var(--sky-start), black 77%, #000b 86%, #0001 96%, transparent);
-  mask-image: var(--sky-fade), radial-gradient(ellipse 52% 72% at var(--box-light, 74% 52%), black 35%, #0006 70%, transparent);
+  mask-image: var(--sky-fade), var(--paper-edges, linear-gradient(black, black)), radial-gradient(ellipse 52% 72% at var(--box-light, 74% 52%), black 35%, #0006 70%, transparent);
   mask-composite: intersect;
 }
 
@@ -111,6 +126,13 @@
 .pageShade { display: none; }
 @media (width >= 540px) {
   :global([data-theme="dark"]) .pageShade { display: block; }
+}
+
+@media (width > 1440px) {
+  .home {
+    --paper-edges: linear-gradient(to right, transparent, black 15%, black 90%, transparent);
+  }
+  .ribbon { mask-image: var(--paper-edges); }
 }
 
 /* Keep the flight path and the open box on the same canvas. */
