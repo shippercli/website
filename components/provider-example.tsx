@@ -8,6 +8,9 @@ const fields = {
   profile: ["production", "Profile", "The --profile flag selects this environment."],
   branch: ["main", "Branch", "Shipper deploys this Git branch."],
   domain: ["api.example.com", "Domain", "The site uses this hostname."],
+  vitoProject: ["1", "VitoDeploy project", "The project contains the target server."],
+  server: ["2", "Server", "The server must belong to this project."],
+  site: ["3", "Site", "Shipper runs the deployment script on this existing site."],
   database: ["api_prod", "Database", "This example reuses an existing database."],
   source: ["dist", "Local path", "Shipper uploads files from this directory."],
   target: ["/site", "Remote path", "Files go to this directory on the FTP server."],
@@ -71,7 +74,8 @@ export default function ProviderExample({ slug, description }: { slug: string; d
 
   const current = hovered ?? selected;
   const ftp = slug === "ftp";
-  const hasDatabase = !ftp && slug !== "easypanel";
+  const vito = slug === "vitodeploy";
+  const hasDatabase = !vito && !ftp && slug !== "easypanel";
 
   function mark(field: Field) {
     const [value, label] = values[field];
@@ -112,6 +116,11 @@ export default function ProviderExample({ slug, description }: { slug: string; d
             {"        ftp:\n          local_path: "}{mark("source")}{"\n"}
             {"          remote_path: "}{mark("target")}
           </> : <>
+            {vito && <>
+              {"        project_id: "}{mark("vitoProject")}{"\n"}
+              {"        server_id: "}{mark("server")}{"\n"}
+              {"        site_id: "}{mark("site")}{"\n"}
+            </>}
             {"        branch: "}{mark("branch")}{"\n"}
             {"        domain: "}{mark("domain")}
           </>}
@@ -126,6 +135,10 @@ export default function ProviderExample({ slug, description }: { slug: string; d
             {ftp ? <>
               + Upload from {mark("source")}<br />
               + Publish to {mark("target")}
+            </> : vito ? <>
+              = Check project {mark("vitoProject")} / server {mark("server")}<br />
+              = Verify {mark("domain")} on {mark("branch")}<br />
+              + Run script on site {mark("site")}
             </> : <>
               + Set domain {mark("domain")}<br />
               {hasDatabase && <>= Reuse database {mark("database")}<br /></>}
