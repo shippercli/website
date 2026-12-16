@@ -28,6 +28,7 @@ const providerSources: ProviderSource[] = [
   { slug: "cpanel", repo: "shippercli/provider-cpanel" },
   { slug: "easypanel", repo: "shippercli/provider-easypanel" },
   { slug: "coolify", repo: "shippercli/provider-coolify" },
+  { slug: "vitodeploy", repo: "shippercli/provider-vitodeploy" },
   { slug: "ftp", repo: "shippercli/provider-ftp" },
 ];
 

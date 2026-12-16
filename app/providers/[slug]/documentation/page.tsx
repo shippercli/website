@@ -34,6 +34,16 @@ export default async function ProviderDocumentationPage({
   return (
     <ProviderDetailShell provider={provider} active="documentation">
       <div className="provider-content-stack">
+        {provider.slug === "vitodeploy" && (
+          <section className="provider-content-section">
+            <div className="provider-panel">
+              <h3>Run an existing deployment script</h3>
+              <p>Plan reads the site. Apply starts one deployment and waits for its result. Status shows the latest deployment on the site. After a timeout, check VitoDeploy before retrying. Site creation and deletion are unsupported.</p>
+              <a href="/docs/vitodeploy">Read the VitoDeploy setup guide</a>
+            </div>
+          </section>
+        )}
+
         {provider.slug === "ftp" ? (
           <section className="provider-content-section">
             <div className="provider-section-heading">

@@ -12,6 +12,7 @@ const providers = [
   ["forge", "Forge", "Deploy Laravel apps with Forge."],
   ["easypanel", "EasyPanel", "Publish to an EasyPanel instance."],
   ["cpanel", "cPanel", "Deploy to a cPanel hosting account."],
+  ["vitodeploy", "VitoDeploy", "Run an existing site’s deployment script."],
   ["ftp", "FTP/FTPS", "Transfer files over FTP or FTPS."],
 ];
 

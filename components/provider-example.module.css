@@ -58,6 +58,9 @@
 .example [data-field="profile"] { --ink: #ffe797; }
 .example [data-field="branch"], .example [data-field="source"] { --ink: #a6efd1; }
 .example [data-field="domain"], .example [data-field="target"] { --ink: #ffcbdd; }
+.example [data-field="vitoProject"] { --ink: #e6d4ff; }
+.example [data-field="server"] { --ink: #96e5ec; }
+.example [data-field="site"] { --ink: #ffbf9d; }
 .example [data-field="database"] { --ink: #dbc8ff; }
 
 .mark {

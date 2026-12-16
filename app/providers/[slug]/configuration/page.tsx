@@ -43,6 +43,16 @@ export default async function ProviderConfigurationPage({
           </pre>
         </section>
 
+        {provider.slug === "vitodeploy" && (
+          <section className="provider-content-section">
+            <div className="provider-panel">
+              <h3>Match the existing site</h3>
+              <p>Set the HTTPS origin and API key under providers.vitodeploy. Each profile needs project_id, server_id, site_id, domain and branch. Shipper checks the domain and branch before deploying.</p>
+              <a href="/docs/vitodeploy">Read the VitoDeploy setup guide</a>
+            </div>
+          </section>
+        )}
+
         {provider.slug === "ftp" ? (
           <section className="provider-content-section">
             <div className="provider-panel">
