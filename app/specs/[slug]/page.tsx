@@ -13,7 +13,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const spec = getSpec(slug);
   if (!spec) return {};
-  return { title: `${spec.title} — Shipper Specs` };
+  const description = !spec.description || spec.description.startsWith("**Date:")
+    ? `Read the Shipper CLI specification for ${spec.title.replace(/^Spec: /, "")} and its deployment requirements.`
+    : spec.description;
+  return { description, title: `${spec.title} — Shipper Specs` };
 }
 
 export default async function SpecPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const doc = getDoc(slug);
   if (!doc) return {};
-  return { title: `${doc.title} — Shipper Docs` };
+  return { description: doc.description, title: `${doc.title} — Shipper Docs` };
 }
 
 export default async function DocPage({ params }: { params: Promise<{ slug: string }> }) {

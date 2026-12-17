@@ -3,6 +3,11 @@ import { KnowledgeIndex } from "@/components/knowledge-base";
 
 export const dynamic = "force-static";
 
+export const metadata = {
+  title: "Documentation — Shipper CLI",
+  description: "Set up Shipper, configure a provider, and deploy your first Laravel project.",
+};
+
 export default function DocsPage() {
   const navigation = getDocsNavigation();
   const docs = getAllDocs().map((doc) => ({ ...doc, label: doc.section }));
