@@ -16,6 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://shippercli.com"),
+  alternates: { canonical: "./" },
   title: "Shipper CLI — Declarative Deployments for Laravel",
   description: "Provider-agnostic deployments from a single YAML file. Plan, review, apply.",
 };

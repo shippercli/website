@@ -2,6 +2,11 @@ import Link from "next/link";
 import { getProviders } from "./providers";
 import ProviderLogo from "@/components/provider-logo";
 
+export const metadata = {
+  title: "Deployment providers — Shipper CLI",
+  description: "Compare deployment providers, supported features, installation and configuration for Shipper CLI.",
+};
+
 export default async function ProvidersPage() {
   const providers = await getProviders();
   const betaCount = providers.filter((provider) => provider.status === "beta").length;

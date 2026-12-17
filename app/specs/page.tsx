@@ -3,6 +3,11 @@ import { KnowledgeIndex } from "@/components/knowledge-base";
 
 export const dynamic = "force-static";
 
+export const metadata = {
+  title: "Specifications — Shipper CLI",
+  description: "Explore the design of the CLI, provider interfaces, and deployment lifecycle.",
+};
+
 export default function SpecsPage() {
   const navigation = getSpecsNavigation();
   const specs = getAllSpecs();
