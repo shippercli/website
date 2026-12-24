@@ -502,13 +502,11 @@ body::before {
 
 :root {
   --success: #1f8a57;
-  --danger: #b45454;
   --accent-soft: rgba(122, 162, 255, 0.12);
 }
 
 :root[data-theme="dark"] {
   --success: #65d39a;
-  --danger: #ff9292;
   --accent-soft: rgba(147, 180, 255, 0.14);
 }
 
@@ -1150,10 +1148,10 @@ body::before {
   color: var(--success);
 }
 
-.provider-support-counts .is-unsupported,
-.provider-support-badge.is-unsupported {
-  background: rgba(191, 87, 87, 0.14);
-  color: var(--danger);
+.provider-support-counts .is-unlisted,
+.provider-support-badge.is-unlisted {
+  background: var(--accent-soft);
+  color: var(--text-muted);
 }
 
 .provider-support-table-wrap {
@@ -1211,9 +1209,9 @@ body::before {
   box-shadow: 0 0 0 3px rgba(41, 163, 106, 0.12);
 }
 
-.provider-support-dot.is-unsupported {
-  background: var(--danger);
-  box-shadow: 0 0 0 3px rgba(191, 87, 87, 0.12);
+.provider-support-dot.is-unlisted {
+  background: var(--text-muted);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .provider-support-badge > span {
