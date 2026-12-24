@@ -1415,6 +1415,8 @@ button { cursor: pointer; }
 .kb-prose ol { list-style: decimal; }
 .kb-prose pre, .provider-code-block { white-space: pre; overflow-wrap: normal; }
 .provider-detail-nav a { overflow-wrap: normal; }
+.provider-support-badge { white-space: nowrap; }
+.provider-panel a { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
 .provider-detail-nav a:focus-visible { outline-offset: -4px; }
 
 @media (max-width: 720px) {
