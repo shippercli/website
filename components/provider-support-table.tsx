@@ -9,18 +9,18 @@ export default function ProviderSupportTable({
 }: ProviderSupportTableProps) {
   const supported = new Set(supportedFeatures);
   const supportedCount = features.filter((feature) => supported.has(feature)).length;
-  const unsupportedCount = features.length - supportedCount;
+  const unlistedCount = features.length - supportedCount;
 
   return (
     <div className="provider-support">
       <div className="provider-support-summary">
         <div>
           <span className="provider-support-label">Capability coverage</span>
-          <p>See which parts of the Shipper workflow this provider currently exposes.</p>
+          <p>Capabilities that this provider lists. One marked “Not listed” may use another name or have limits. Check the provider’s documentation.</p>
         </div>
         <div className="provider-support-counts" aria-label="Support summary">
           <span className="is-supported"><strong>{supportedCount}</strong> supported</span>
-          <span className="is-unsupported"><strong>{unsupportedCount}</strong> unsupported</span>
+          <span className="is-unlisted"><strong>{unlistedCount}</strong> not listed</span>
         </div>
       </div>
 
@@ -39,11 +39,11 @@ export default function ProviderSupportTable({
 
               return (
                 <tr key={feature} className="provider-support-row">
-                  <td><span className={"provider-support-dot " + (isSupported ? "is-supported" : "is-unsupported")} />{feature}</td>
+                  <td><span className={"provider-support-dot " + (isSupported ? "is-supported" : "is-unlisted")} />{feature}</td>
                   <td>
-                    <span className={"provider-support-badge " + (isSupported ? "is-supported" : "is-unsupported")}>
-                      <span aria-hidden="true">{isSupported ? "Yes" : "No"}</span>
-                      {isSupported ? "Supported" : "Unsupported"}
+                    <span className={"provider-support-badge " + (isSupported ? "is-supported" : "is-unlisted")}>
+                      <span aria-hidden="true">{isSupported ? "Yes" : "–"}</span>
+                      {isSupported ? "Supported" : "Not listed"}
                     </span>
                   </td>
                 </tr>
@@ -60,11 +60,11 @@ export default function ProviderSupportTable({
           return (
             <div key={feature} className="provider-support-mobile-card">
               <div>
-                <span className={"provider-support-dot " + (isSupported ? "is-supported" : "is-unsupported")} />
+                <span className={"provider-support-dot " + (isSupported ? "is-supported" : "is-unlisted")} />
                 {feature}
               </div>
-              <span className={"provider-support-badge " + (isSupported ? "is-supported" : "is-unsupported")}>
-                {isSupported ? "Supported" : "Unsupported"}
+              <span className={"provider-support-badge " + (isSupported ? "is-supported" : "is-unlisted")}>
+                {isSupported ? "Supported" : "Not listed"}
               </span>
             </div>
           );

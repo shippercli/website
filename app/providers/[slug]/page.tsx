@@ -29,10 +29,10 @@ export default async function ProviderDetailPage({ params }: { params: Promise<{
   if (!provider) notFound();
 
   const allProviderFeatures = await getAllProviderFeatures();
-  const unsupportedFeatures = allProviderFeatures.filter(
+  const unlistedFeatures = allProviderFeatures.filter(
     (feature) => !provider.features.includes(feature)
   );
-  const featureRows = [...provider.features, ...unsupportedFeatures].sort((a, b) => a.localeCompare(b));
+  const featureRows = [...provider.features, ...unlistedFeatures].sort((a, b) => a.localeCompare(b));
 
   return (
     <ProviderDetailShell provider={provider} active="overview">
