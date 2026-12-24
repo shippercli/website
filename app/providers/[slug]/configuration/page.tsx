@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import ProviderDetailShell from "@/components/provider-detail-shell";
+import { providerConfigYaml } from "@/lib/provider-config";
 import { getProvider, getProviders } from "../../providers";
 
 export const dynamic = "force-static";
@@ -39,7 +40,7 @@ export default async function ProviderConfigurationPage({
             <div><span>Example configuration</span><h2>The provider block</h2></div>
           </div>
           <pre className="provider-code-block">
-            <code>{JSON.stringify(provider.config, null, 2)}</code>
+            <code>{providerConfigYaml(provider.slug, provider.config)}</code>
           </pre>
         </section>
 
@@ -83,8 +84,7 @@ export default async function ProviderConfigurationPage({
             <div className="provider-panel">
               <h3>Project mapping</h3>
               <p>
-                Reference this provider from project profiles only after the provider-level credentials and
-                provider-specific identifiers have been validated.
+                Set <code>provider: {provider.slug}</code> on the project. All of its profiles use this provider.
               </p>
             </div>
           </div>
